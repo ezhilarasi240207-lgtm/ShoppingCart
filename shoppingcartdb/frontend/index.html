@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart DBMS | Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card i {
+            font-size: 40px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-card .label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-btn:hover {
+            background: #5a67d8;
+            color: white;
+        }
+
+        /* Content Panels */
+        .panel {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Cart Items */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #667eea;
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        /* Customer Select */
+        .customer-select {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-left: 10px;
+            min-width: 200px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Shopping Cart Management System</h1>
+            <p>Database Management System Mini Project - Manage Customers, Products, Cart & Orders</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="number" id="totalCustomers">0</div>
+                <div class="label">Total Customers</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-box"></i>
+                <div class="number" id="totalProducts">0</div>
+                <div class="label">Total Products</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-shopping-cart"></i>
+                <div class="number" id="totalOrders">0</div>
+                <div class="label">Total Orders</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-rupee-sign"></i>
+                <div class="number" id="totalRevenue">0</div>
+                <div class="label">Revenue</div>
+            </div>
+        </div>
+
+        <!-- Customer Selection -->
+        <div class="customer-select">
+            <label><i class="fas fa-user"></i> Select Customer:</label>
+            <select id="customerSelect" onchange="changeCustomer()">
+                <option value="">-- Select Customer --</option>
+            </select>
+            <button onclick="showAddCustomerModal()" style="margin-left: 10px;">
+                <i class="fas fa-plus"></i> New Customer
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showPanel('products')">
+                <i class="fas fa-box"></i> Products
+            </button>
+            <button class="tab-btn" onclick="showPanel('cart')">
+                <i class="fas fa-shopping-cart"></i> My Cart
+            </button>
+            <button class="tab-btn" onclick="showPanel('orders')">
+                <i class="fas fa-truck"></i> Orders
+            </button>
+            <button class="tab-btn" onclick="showPanel('customers')">
+                <i class="fas fa-users"></i> Customers
+            </button>
+            <button class="tab-btn" onclick="showPanel('addProduct')">
+                <i class="fas fa-plus-circle"></i> Add Product
+            </button>
+        </div>
+
+        <!-- Products Panel -->
+        <div id="productsPanel" class="panel active">
+            <h2><i class="fas fa-box"></i> All Products</h2>
+            <div class="table-container">
+                <table id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product Name</th>
+                            <th>Price (₹)</th>
+                            <th>Category</th>
+                            <th>Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cart Panel -->
+        <div id="cartPanel" class="panel">
+            <h2><i class="fas fa-shopping-cart"></i> My Shopping Cart</h2>
+            <div id="cartItems"></div>
+            <div class="cart-total" id="cartTotal"></div>
+            <button onclick="checkout()" class="btn-success"><i class="fas fa-check"></i> Checkout</button>
+            <button onclick="clearCart()" class="btn-danger"><i class="fas fa-trash"></i> Clear Cart</button>
+        </div>
+
+        <!-- Orders Panel -->
+        <div id="ordersPanel" class="panel">
+            <h2><i class="fas fa-truck"></i> My Orders</h2>
+            <div class="table-container">
+                <table id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Total (₹)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customers Panel -->
+        <div id="customersPanel" class="panel">
+            <h2><i class="fas fa-users"></i> All Customers</h2>
+            <button onclick="showAddCustomerModal()" style="margin-bottom: 15px;">
+                <i class="fas fa-plus"></i> Add Customer
+            </button>
+            <div class="table-container">
+                <table id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Add Product Panel -->
+        <div id="addProductPanel" class="panel">
+            <h2><i class="fas fa-plus-circle"></i> Add New Product</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>Product Name:</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Price (₹):</label>
+                    <input type="number" id="productPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Category:</label>
+                    <input type="text" id="productCategory">
+                </div>
+                <div class="form-group">
+                    <label>Description:</label>
+                    <textarea id="productDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity:</label>
+                    <input type="number" id="productStock" value="10">
+                </div>
+                <button type="submit">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <h3>Add New Customer</h3>
+            <form id="addCustomerForm">
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="custName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="custEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone:</label>
+                    <input type="text" id="custPhone">
+                </div>
+                <button type="submit">Save Customer</button>
+                <button type="button" onclick="closeModal()" style="background: #95a5a6;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:3000/api';
+        let currentCustomerId = null;
+
+        // Load dashboard stats
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API}/dashboard/stats`);
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('totalCustomers').innerText = data.data.totalCustomers?.count || 0;
+                    document.getElementById('totalProducts').innerText = data.data.totalProducts?.count || 0;
+                    document.getElementById('totalOrders').innerText = data.data.totalOrders?.count || 0;
+                    document.getElementById('totalRevenue').innerText = '₹' + (data.data.totalRevenue?.total || 0);
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load customers for dropdown
+        async function loadCustomers() {
+            try {
+                const res = await fetch(`${API}/customers`);
+                const data = await res.json();
+                if (data.success) {
+                    const select = document.getElementById('customerSelect');
+                    select.innerHTML = '<option value="">-- Select Customer --</option>' +
+                        data.data.map(c => `<option value="${c.customer_id}">${c.name} (${c.email})</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+
+        // Change customer
+        function changeCustomer() {
+            currentCustomerId = document.getElementById('customerSelect').value;
+            if (currentCustomerId) {
+                loadCart();
+                loadOrders();
+            }
+        }
+
+        // Load products
+        async function loadProducts() {
+            try {
+                const res = await fetch(`${API}/products`);
+                const data = await res.json();
+                if (data.success) {
+                    const tbody = document.querySelector('#productsTable tbody');
+                    tbody.innerHTML = data.data.map(p => `
+                        <tr>
+                            <td>${p.product_id}</td>
+                            <td>${p.product_name}</td>
+                            <td>₹${p.price}</td>
+                            <td>${p.category || '-'}</td>
+                            <td>${p.stock_quantity}</td>
+                            <td>
+                                ${currentCustomerId ? `<button onclick="addToCart(${p.product_id})">Add to Cart</button>` : 'Select Customer First'}
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        // Add to cart
+        async function addToCart(productId) {
+            if (!currentCustomerId) {
+                alert('Please select a customer first!');
+                return;
+            }
+            try {
+                await fetch(`${API}/cart/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_id: currentCustomerId,
+                        product_id: productId,
+                        quantity: 1
+                    })
+                });
+                alert('Added to cart!');
+                loadCart();
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+            }
+        }
+
+        // Load cart
+        async function loadCart() {
+            if (!currentCustomerId) {
+                document.getElementById('cartItems').innerHTML = '<p>Please select a customer</p>';
+                return;
+            }
+            try {
+                const res = await fetch(`${API}/cart/${currentCustomerId}`);
+                const data = await res.json();
+                if (data.success) {
+                    if (data.data.length === 0) {
+                        document.getElementById('cartItems').innerHTML = '<p>Your cart is empty</p>';
+                        document.getElementById('cartTotal').innerHTML = '';
+                    } else {
+                        document.getElementById('cartItems').innerHTML = data.data.map(item => `
+                            <div class="cart-item">
+                                <div>
+                                    <strong>${item.product_name}</strong><br>
+                                    ₹${item.price} x ${item.quantity}
+                                </div>
+                                <div>
+                                    Subtotal: ₹${item.subtotal}
+                                    <button onclick="removeFromCart(${item.cart_id})" class="btn-danger" style="margin-left: 10px;">Remove</button>
+                                </div>
+                            </div>
+                        `).join('');
+                        document.getElementById('cartTotal').innerHTML = `Total: ₹${data.total}`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading cart:', error);
+            }
+        }
+
+        // Remove from cart
+        async function removeFromCart(cartId) {
+            try {
+                await fetch(`${API}/cart/remove/${cartId}`, { method: 'DELETE' });
+                loadCart();
+            } catch (error) {
+                console.error('Error removing from cart:', error);
+            }
+        }
+
+        // Clear cart
+        async function clearCart() {
+            if (!confirm('Clear your entire cart?')) return;
+            try {
+                await fetch(`${API}/cart/clear/${currentCustomerId}`, { method: 'DELETE' });
+                loadCart();
+            } catch (error) {
+                console.error('Error clearing cart:', error);
+            }
+        }
+
+        // Checkout
+        async function checkout() {
+            if (!currentCustomerId) return;
+            try {
+                const res = await fetch(`${API}/orders/create/${currentCustomerId}`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    alert(`Order created successfully! Order ID: ${data.order_id}, Total: ₹${data.total}`);
+                    loadCart();
+                    loadOrders();
+                    loadStats();
+                } else {
+                    alert(data.message || 'Checkout failed');
+                }
+            } catch (error) {
+                console.error('Error during checkout:', error);
+            }
+        }
+
+        // Load orders
+        async function loadOrders() {
+            if (!currentCustomerId) {
+                document.querySelector('#ordersTable tbody').innerHTML = '<tr><td colspan="4">Select a customer</td></tr>';
+                return;
+            }
+            try {
+                const res = await fetch(`${API}/orders`);
+                const data = await res.json();
+                if (data.success) {
+                    const customerOrders = data.data.filter(o => o.customer_id == currentCustomerId);
+                    const tbody = document.querySelector('#ordersTable tbody');
+                    if (customerOrders.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4">No orders found</td></tr>';
+                    } else {
+                        tbody.innerHTML = customerOrders.map(o => `
+                            <tr>
+                                <td>${o.order_id}</td>
+                                <td>${new Date(o.order_date).toLocaleDateString()}</td>
+                                <td>₹${o.total_amount}</td>
+                                <td><span style="background: ${o.status === 'Completed' ? '#27ae60' : '#f39c12'}; color: white; padding: 3px 10px; border-radius: 20px;">${o.status}</span></td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        // Load all customers table
+        async function loadAllCustomers() {
+            try {
+                const res = await fetch(`${API}/customers`);
+                const data = await res.json();
+                if (data.success) {
+                    const tbody = document.querySelector('#customersTable tbody');
+                    tbody.innerHTML = data.data.map(c => `
+                        <tr>
+                            <td>${c.customer_id}</td>
+                            <td>${c.name}</td>
+                            <td>${c.email}</td>
+                            <td>${c.phone || '-'}</td>
+                            <td><button onclick="deleteCustomer(${c.customer_id})" class="btn-danger">Delete</button></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+
+        // Delete customer
+        async function deleteCustomer(id) {
+            if (!confirm('Delete this customer? This will also delete their cart and orders!')) return;
+            try {
+                await fetch(`${API}/customers/${id}`, { method: 'DELETE' });
+                loadAllCustomers();
+                loadCustomers();
+                loadStats();
+            } catch (error) {
+                console.error('Error deleting customer:', error);
+            }
+        }
+
+        // Add product
+        document.getElementById('addProductForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const product = {
+                product_name: document.getElementById('productName').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                category: document.getElementById('productCategory').value,
+                description: document.getElementById('productDescription').value,
+                stock_quantity: parseInt(document.getElementById('productStock').value)
+            };
+            try {
+                await fetch(`${API}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(product)
+                });
+                alert('Product added successfully!');
+                document.getElementById('addProductForm').reset();
+                loadProducts();
+                loadStats();
+                showPanel('products');
+            } catch (error) {
+                console.error('Error adding product:', error);
+            }
+        });
+
+        // Add customer modal
+        function showAddCustomerModal() {
+            document.getElementById('customerModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('customerModal').style.display = 'none';
+        }
+
+        document.getElementById('addCustomerForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const customer = {
+                name: document.getElementById('custName').value,
+                email: document.getElementById('custEmail').value,
+                phone: document.getElementById('custPhone').value
+            };
+            try {
+                await fetch(`${API}/customers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(customer)
+                });
+                alert('Customer added successfully!');
+                closeModal();
+                loadCustomers();
+                loadAllCustomers();
+                loadStats();
+                document.getElementById('addCustomerForm').reset();
+            } catch (error) {
+                console.error('Error adding customer:', error);
+            }
+        });
+
+        // Show panel
+        function showPanel(panelName) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`${panelName}Panel`).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (panelName === 'products') loadProducts();
+            if (panelName === 'customers') loadAllCustomers();
+            if (panelName === 'cart') loadCart();
+            if (panelName === 'orders') loadOrders();
+        }
+
+        // Initialize
+        loadStats();
+        loadCustomers();
+        loadProducts();
+        loadAllCustomers();
+        
+        // Auto-refresh every 10 seconds
+        setInterval(() => {
+            if (currentCustomerId) {
+                loadCart();
+                loadOrders();
+            }
+            loadStats();
+        }, 10000);
+    </script>
+</body>
+</html>
